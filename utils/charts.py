@@ -1,5 +1,5 @@
 """
-utils/charts.py , Plotly chart builders for RideIQ analytics.
+Plotly chart builders for RideIQ analytics.
 BASE_LAYOUT never contains legend/xaxis/yaxis to avoid duplicate-kwarg errors.
 Each chart calls update_layout(**BASE_LAYOUT) then update_legend/update_xaxes/update_yaxes separately.
 """
@@ -51,7 +51,7 @@ def _title(text):
 
 
 def fare_comparison_bar(estimates) -> go.Figure:
-    """Stacked bar: fare components per provider , Uber-app style."""
+    """Stacked bar: fare components per provider."""
     providers = [e.provider for e in estimates]
 
     fig = go.Figure()
@@ -165,7 +165,7 @@ def distance_vs_price_scatter(hour: int = 14, traffic: str = "moderate") -> go.F
 
 
 def avg_fare_by_hour(distance_miles: float = 5.0, traffic: str = "moderate") -> go.Figure:
-    """Line chart: fare by hour of day , shows rush-hour surge clearly."""
+    """Line chart: fare by hour of day, showing rush-hour surge."""
     hours = list(range(0, 24))
     fig = go.Figure()
 

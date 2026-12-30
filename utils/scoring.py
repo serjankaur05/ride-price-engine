@@ -23,7 +23,7 @@ class ProviderScore:
 def score_all(estimates: list[FareEstimate]) -> dict[str, ProviderScore]:
     """
     Compute normalised 0–100 scores for every provider.
-    All scores are relative , 100 means best-in-field for that dimension.
+    All scores are relative: 100 means best-in-field for that dimension.
     """
     if not estimates:
         return {}

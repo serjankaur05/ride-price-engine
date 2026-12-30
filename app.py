@@ -576,7 +576,7 @@ st.markdown(_build_spread(estimates, scores, CARD_ACCENTS, fare_range_pct), unsa
 st.markdown("<div style='height:8px'></div>", unsafe_allow_html=True)
 
 # Fare breakdown table (collapsible)
-with st.expander("Fare Breakdown , see what's inside each estimate"):
+with st.expander("Fare breakdown: what's inside each estimate"):
     rows = []
     for e in ranked:
         rows.append({
