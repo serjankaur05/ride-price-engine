@@ -3,7 +3,7 @@ utils/pricing.py
 
 Provider-specific fare estimation formulas.
 Based on publicly documented pricing structures for each service type.
-All estimates are approximations — not official API prices.
+All estimates are approximations , not official API prices.
 """
 
 from dataclasses import dataclass
@@ -11,7 +11,7 @@ from typing import Optional
 import random
 import math
 
-# ─── Provider fare configs ───────────────────────────────────────────────────
+# Provider fare configs
 # Structure: base_fare, per_mile, per_minute, min_fare, service_fee
 # Calibrated against typical US urban market rates (mid-2020s)
 
@@ -76,7 +76,7 @@ SPEED_BY_TRAFFIC = {
     "gridlock": 8,
 }
 
-# Wait time by time of day (minutes) — higher during surge periods
+# Wait time by time of day (minutes) , higher during surge periods
 WAIT_TIME_BY_HOUR = {
     range(0, 6): 3,
     range(6, 9): 7,    # morning rush

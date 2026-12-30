@@ -23,7 +23,7 @@ class ProviderScore:
 def score_all(estimates: list[FareEstimate]) -> dict[str, ProviderScore]:
     """
     Compute normalised 0–100 scores for every provider.
-    All scores are relative — 100 means best-in-field for that dimension.
+    All scores are relative , 100 means best-in-field for that dimension.
     """
     if not estimates:
         return {}
@@ -73,9 +73,9 @@ def tag_recommendations(estimates: list[FareEstimate]) -> dict[str, str]:
     result = {}
     for p, s in scores.items():
         tags = []
-        if s.is_cheapest:   tags.append("🏆 Cheapest")
-        if s.is_fastest:    tags.append("⚡ Fastest")
-        if s.is_best_value: tags.append("💎 Best Value")
+        if s.is_cheapest:   tags.append("Cheapest")
+        if s.is_fastest:    tags.append("Fastest")
+        if s.is_best_value: tags.append("Best Value")
         result[p] = " · ".join(tags)
     return result
 

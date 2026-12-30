@@ -1,7 +1,7 @@
 """
-app.py — RideIQ · Ride Price Comparison Engine
+RideIQ: ride price comparison engine
 Route-based fare estimation across providers.
-Uses published pricing structures — not live API data.
+Uses published pricing structures, not live API data.
 """
 
 import streamlit as st
@@ -16,9 +16,7 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# ─────────────────────────────────────────────────────────────────────────────
-# STYLES
-# ─────────────────────────────────────────────────────────────────────────────
+# Styles
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
@@ -52,7 +50,7 @@ html, body, [class*="css"] { font-family: 'Outfit', sans-serif; }
 .stSlider > div > div > div { background: #22d3ee !important; }
 .stRadio [data-baseweb="radio"] div:first-child { border-color: #22d3ee !important; }
 
-/* ── Topbar ── */
+/* Topbar */
 .topbar {
     display: flex; align-items: center; justify-content: space-between;
     padding: 16px 0 20px; border-bottom: 1px solid #0f1420; margin-bottom: 24px;
@@ -76,7 +74,7 @@ html, body, [class*="css"] { font-family: 'Outfit', sans-serif; }
     border-radius: 50%; flex-shrink: 0;
 }
 
-/* ── Best Pick ── */
+/* Best Pick */
 .best-pick {
     background: #0a0f1e;
     border: 1px solid #1a3050;
@@ -105,7 +103,7 @@ html, body, [class*="css"] { font-family: 'Outfit', sans-serif; }
 .bps-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: #1e3a5f; }
 .bps-val   { font-size: 17px; font-weight: 600; color: #7dd3fc; }
 
-/* ── Score panel ── */
+/* Score panel */
 .score-panel {
     background: #080a12; border: 1px solid #0f1420;
     border-radius: 20px; padding: 24px 26px; height: 100%;
@@ -122,7 +120,7 @@ html, body, [class*="css"] { font-family: 'Outfit', sans-serif; }
 .score-num   { font-size: 10px; color: #334155; width: 22px; font-family: 'Space Mono', monospace; }
 .score-note  { font-size: 10px; color: #0f1a2e; margin-top: 16px; line-height: 1.7; }
 
-/* ── KPI strip ── */
+/* KPI strip */
 .kpi-row { display: flex; gap: 10px; margin-bottom: 24px; }
 .kpi {
     flex: 1; background: #08090f; border: 1px solid #0f1420;
@@ -133,7 +131,7 @@ html, body, [class*="css"] { font-family: 'Outfit', sans-serif; }
 .kpi-sub { font-size: 11px; color: #1e2d40; margin-top: 4px; }
 .kpi-val-hi { color: #22d3ee; }
 
-/* ── Tags ── */
+/* Tags */
 .tags { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 12px; }
 .tag {
     font-size: 9px; font-weight: 700; letter-spacing: 0.08em;
@@ -144,7 +142,7 @@ html, body, [class*="css"] { font-family: 'Outfit', sans-serif; }
 .tag-v { color: #a78bfa; border-color: rgba(167,139,250,.25); background: rgba(167,139,250,.05); }
 .tag-s { color: #f59e0b; border-color: rgba(245,158,11,.25); background: rgba(245,158,11,.05); }
 
-/* ── Provider cards (Uber-style list rows) ── */
+/* Provider cards (Uber-style list rows) */
 .pcard {
     background: #08090f; border: 1px solid #0f1420;
     border-radius: 16px; padding: 20px 22px; margin-bottom: 10px;
@@ -168,12 +166,12 @@ html, body, [class*="css"] { font-family: 'Outfit', sans-serif; }
 .mini-track { flex: 1; height: 3px; background: #0d1120; border-radius: 99px; overflow: hidden; }
 .mini-fill  { height: 100%; border-radius: 99px; }
 
-/* ── Section header ── */
+/* Section header */
 .sec { margin-top: 32px; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid #0f1420; }
 .sec-ey { font-size: 10px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #22d3ee; margin-bottom: 3px; }
 .sec-tt { font-size: 17px; font-weight: 600; color: #cbd5e1; }
 
-/* ── Fare spread ── */
+/* Fare spread */
 .spread-card {
     background: #08090f; border: 1px solid #0f1420;
     border-radius: 16px; padding: 24px 28px;
@@ -188,9 +186,7 @@ html, body, [class*="css"] { font-family: 'Outfit', sans-serif; }
 </style>
 """, unsafe_allow_html=True)
 
-# ─────────────────────────────────────────────────────────────────────────────
-# IMPORTS (after page config)
-# ─────────────────────────────────────────────────────────────────────────────
+# Imports (after page config)
 from utils.pricing import estimate_all_providers, PROVIDER_CONFIGS
 from utils.scoring import score_all, rank_by_preference, tag_recommendations
 from utils.charts import (
@@ -198,9 +194,7 @@ from utils.charts import (
     surge_impact_chart, distance_vs_price_scatter, avg_fare_by_hour,
 )
 
-# ─────────────────────────────────────────────────────────────────────────────
-# DATASET LOADING
-# ─────────────────────────────────────────────────────────────────────────────
+# Dataset loading
 DATASET_PATH = "data/rideprice.zip"
 
 COL_SYNONYMS = {
@@ -293,9 +287,7 @@ def get_distance(pickup: str, dest: str) -> float:
     return round(rng.uniform(1.5, 18.0), 2)
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# SIDEBAR
-# ─────────────────────────────────────────────────────────────────────────────
+# Sidebar
 with st.sidebar:
     st.markdown("""
     <div style='padding:6px 0 20px'>
@@ -313,11 +305,11 @@ with st.sidebar:
     if _LOCS:
         pickup      = st.selectbox("From", _LOCS, index=0, label_visibility="collapsed")
         destination = st.selectbox("To",   _LOCS, index=min(1, len(_LOCS)-1), label_visibility="collapsed")
-        st.caption(f"From · **{pickup}** → **{destination}**")
+        st.caption(f"From **{pickup}** to **{destination}**")
     else:
         pickup      = st.text_input("From", value="Downtown",  label_visibility="collapsed", placeholder="Pickup")
         destination = st.text_input("To",   value="Airport", label_visibility="collapsed", placeholder="Destination")
-        st.caption(f"**{pickup}** → **{destination}**")
+        st.caption(f"**{pickup}** to **{destination}**")
 
     st.markdown("<div style='height:4px'></div>", unsafe_allow_html=True)
     st.markdown("<div style='font-size:12px;font-weight:600;color:#475569;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;margin-top:16px'>Conditions</div>", unsafe_allow_html=True)
@@ -331,7 +323,7 @@ with st.sidebar:
     preference = st.radio(
         "Sort by", ["best_value","cheapest","fastest"], index=0,
         label_visibility="collapsed",
-        format_func=lambda x: {"best_value":"💎  Best Value","cheapest":"🏆  Cheapest","fastest":"⚡  Fastest"}[x],
+        format_func=lambda x: {"best_value":"Best value","cheapest":"Cheapest","fastest":"Fastest"}[x],
     )
 
     st.markdown("<hr style='border-color:#131926;margin:20px 0'>", unsafe_allow_html=True)
@@ -342,9 +334,7 @@ with st.sidebar:
     st.markdown("<div style='font-size:10px;color:#1e293b;margin-top:12px;line-height:1.7'>Estimates use published pricing structures,<br>not live provider APIs.</div>", unsafe_allow_html=True)
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# COMPUTE
-# ─────────────────────────────────────────────────────────────────────────────
+# Compute
 distance  = custom_dist if use_custom and custom_dist else get_distance(pickup, destination)
 estimates = estimate_all_providers(distance, traffic, hour)
 ranked    = rank_by_preference(estimates, preference)
@@ -365,9 +355,7 @@ hour_lbl  = f"{hour % 12 or 12}{'am' if hour < 12 else 'pm'}"
 fare_range_pct = lambda f: round((f - cheapest.total_fare) / max(max_fare - cheapest.total_fare, 0.01) * 100)
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# TOPBAR
-# ─────────────────────────────────────────────────────────────────────────────
+# Topbar
 st.markdown(f"""
 <div class='topbar'>
   <div class='logo'>
@@ -388,9 +376,7 @@ st.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
-# ─────────────────────────────────────────────────────────────────────────────
-# BEST PICK HERO
-# ─────────────────────────────────────────────────────────────────────────────
+# Best pick hero
 
 # Build a plain-English reason sentence
 def best_pick_reason(est, score, pref):
@@ -426,10 +412,10 @@ score_bars = (
 )
 
 tag_html_hero = ""
-if top_score.is_cheapest:   tag_html_hero += "<span class='tag tag-c'>🏆 Cheapest</span>"
-if top_score.is_fastest:    tag_html_hero += "<span class='tag tag-f'>⚡ Fastest</span>"
-if top_score.is_best_value: tag_html_hero += "<span class='tag tag-v'>💎 Best Value</span>"
-if top.surge_multiplier > 1: tag_html_hero += f"<span class='tag tag-s'>⚡ {top.surge_multiplier}x Surge</span>"
+if top_score.is_cheapest:   tag_html_hero += "<span class='tag tag-c'>Cheapest</span>"
+if top_score.is_fastest:    tag_html_hero += "<span class='tag tag-f'>Fastest</span>"
+if top_score.is_best_value: tag_html_hero += "<span class='tag tag-v'>Best Value</span>"
+if top.surge_multiplier > 1: tag_html_hero += f"<span class='tag tag-s'>{top.surge_multiplier}x Surge</span>"
 
 col_hero, col_scores = st.columns([3, 2])
 
@@ -464,9 +450,7 @@ with col_scores:
 
 st.markdown("<div style='height:8px'></div>", unsafe_allow_html=True)
 
-# ─────────────────────────────────────────────────────────────────────────────
-# KPI ROW
-# ─────────────────────────────────────────────────────────────────────────────
+# Kpi row
 st.markdown(f"""
 <div class='kpi-row'>
   <div class='kpi'>
@@ -497,9 +481,7 @@ st.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
-# ─────────────────────────────────────────────────────────────────────────────
-# ALL PROVIDERS
-# ─────────────────────────────────────────────────────────────────────────────
+# All providers
 st.markdown("""
 <div class='sec'>
   <div class='sec-ey'>All Options</div>
@@ -558,7 +540,6 @@ for est in ranked:
 st.markdown(cards_html, unsafe_allow_html=True)
 st.markdown("<div style='height:8px'></div>", unsafe_allow_html=True)
 
-# ─────────────────────────────────────────────────────────────────────────────
 # FARE RANGE VISUALISER
 # Build complete spread HTML as a single string, then render once
 def _build_spread(estimates, scores, accents, range_fn):
@@ -584,7 +565,7 @@ def _build_spread(estimates, scores, accents, range_fn):
         "<div class='spread-card'>"
         "<div style='display:flex;justify-content:space-between;font-size:10px;color:#0f1a2a;margin-bottom:14px'>"
         "<span>cheapest ←</span>"
-        "<span style='color:#22d3ee'>score →</span>"
+        "<span style='color:#22d3ee'>score</span>"
         "</div>"
         + inner +
         "<div class='spread-hint'>Score = value index 0–100 · 60% price + 40% time efficiency</div>"
@@ -594,10 +575,8 @@ def _build_spread(estimates, scores, accents, range_fn):
 st.markdown(_build_spread(estimates, scores, CARD_ACCENTS, fare_range_pct), unsafe_allow_html=True)
 st.markdown("<div style='height:8px'></div>", unsafe_allow_html=True)
 
-# ─────────────────────────────────────────────────────────────────────────────
-# FARE BREAKDOWN TABLE (collapsible)
-# ─────────────────────────────────────────────────────────────────────────────
-with st.expander("Fare Breakdown — see what's inside each estimate"):
+# Fare breakdown table (collapsible)
+with st.expander("Fare Breakdown , see what's inside each estimate"):
     rows = []
     for e in ranked:
         rows.append({
@@ -612,9 +591,7 @@ with st.expander("Fare Breakdown — see what's inside each estimate"):
         })
     st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
 
-# ─────────────────────────────────────────────────────────────────────────────
-# ANALYTICS
-# ─────────────────────────────────────────────────────────────────────────────
+# Analytics
 st.markdown("""
 <div class='sec'>
   <div class='sec-ey'>Analytics</div>
@@ -632,9 +609,7 @@ with c4: st.plotly_chart(distance_vs_price_scatter(hour, traffic),    use_contai
 
 st.plotly_chart(avg_fare_by_hour(distance, traffic), use_container_width=True)
 
-# ─────────────────────────────────────────────────────────────────────────────
-# DATASET SECTION (only if data loaded)
-# ─────────────────────────────────────────────────────────────────────────────
+# Dataset section (only if data loaded)
 if _df is not None:
     import plotly.express as px
 
@@ -652,9 +627,9 @@ if _df is not None:
 
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("Trips in dataset", f"{len(_df):,}")
-    m2.metric("Avg fare",     f"${_df[pc].mean():.2f}"   if pc   else "—")
-    m3.metric("Avg distance", f"{_df[dc].mean():.1f} mi" if dc   else "—")
-    m4.metric("Providers",    str(_df[cabc].nunique())    if cabc else "—")
+    m2.metric("Avg fare",     f"${_df[pc].mean():.2f}"   if pc   else ",")
+    m3.metric("Avg distance", f"{_df[dc].mean():.1f} mi" if dc   else ",")
+    m4.metric("Providers",    str(_df[cabc].nunique())    if cabc else ",")
 
     d1, d2 = st.columns(2)
 
@@ -705,9 +680,7 @@ if _df is not None:
     with st.expander("Raw data sample (100 rows)"):
         st.dataframe(_df.head(100), use_container_width=True)
 
-# ─────────────────────────────────────────────────────────────────────────────
-# FOOTER
-# ─────────────────────────────────────────────────────────────────────────────
+# Footer
 st.markdown("""
 <div style='margin-top:48px;padding-top:20px;border-top:1px solid #0f1420;display:flex;justify-content:space-between;align-items:center'>
   <div style='font-size:12px;font-weight:600;color:#1e293b;letter-spacing:-.01em'>RideIQ</div>

@@ -1,5 +1,5 @@
 """
-utils/charts.py — Plotly chart builders for RideIQ analytics.
+utils/charts.py , Plotly chart builders for RideIQ analytics.
 BASE_LAYOUT never contains legend/xaxis/yaxis to avoid duplicate-kwarg errors.
 Each chart calls update_layout(**BASE_LAYOUT) then update_legend/update_xaxes/update_yaxes separately.
 """
@@ -10,7 +10,7 @@ import pandas as pd
 import numpy as np
 from utils.pricing import estimate_all_providers, SURGE_BY_TRAFFIC
 
-# ── Shared theme ──────────────────────────────────────────────────────────────
+# Shared theme
 BG         = "rgba(0,0,0,0)"
 GRID       = "#131926"
 FONT       = "Outfit, sans-serif"
@@ -49,10 +49,9 @@ def _title(text):
     return dict(text=text, font=dict(color=TITLE_COLOR, size=14, family=FONT), x=0, xanchor="left")
 
 
-# ─────────────────────────────────────────────────────────────────────────────
 
 def fare_comparison_bar(estimates) -> go.Figure:
-    """Stacked bar: fare components per provider — Uber-app style."""
+    """Stacked bar: fare components per provider , Uber-app style."""
     providers = [e.provider for e in estimates]
 
     fig = go.Figure()
@@ -155,7 +154,7 @@ def distance_vs_price_scatter(hour: int = 14, traffic: str = "moderate") -> go.F
             line=dict(color=color, width=2.5),
             fill="tozeroy",
             fillcolor="rgba(0,0,0,0.03)",
-            hovertemplate=f"{provider}<br>%{{x:.1f}} mi → $%{{y:.2f}}<extra></extra>",
+            hovertemplate=f"{provider}<br>%{{x:.1f}} mi to $%{{y:.2f}}<extra></extra>",
         ))
 
     fig.update_layout(**BASE_LAYOUT, title=_title("Fare by Distance"), showlegend=True)
@@ -166,7 +165,7 @@ def distance_vs_price_scatter(hour: int = 14, traffic: str = "moderate") -> go.F
 
 
 def avg_fare_by_hour(distance_miles: float = 5.0, traffic: str = "moderate") -> go.Figure:
-    """Line chart: fare by hour of day — shows rush-hour surge clearly."""
+    """Line chart: fare by hour of day , shows rush-hour surge clearly."""
     hours = list(range(0, 24))
     fig = go.Figure()
 
@@ -190,7 +189,7 @@ def avg_fare_by_hour(distance_miles: float = 5.0, traffic: str = "moderate") -> 
             x=hours, y=fares, name=provider,
             mode="lines",
             line=dict(color=color, width=2),
-            hovertemplate=f"{provider}<br>%{{x}}:00 → $%{{y:.2f}}<extra></extra>",
+            hovertemplate=f"{provider}<br>%{{x}}:00 to $%{{y:.2f}}<extra></extra>",
         ))
 
     tick_vals = list(range(0, 24, 3))
